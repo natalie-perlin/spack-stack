@@ -8,6 +8,11 @@ ParallelWorks NOAA-Azure Rocky 9 cluster:
 | `ue-oneapi-2025.3.0` | intel-oneapi-compilers 2025.3.0 | intel-oneapi-mpi 2021.17 |
 | `ue-gcc-12.4.0`      | gcc 12.4.0                | openmpi 4.1.6                 |
 
+Installed environments (full paths):
+
+- `/contrib/spack-stack-rocky9/spack-stack-2.2.0/envs/ue-oneapi-2025.3.0`
+- `/contrib/spack-stack-rocky9/spack-stack-2.2.0/envs/ue-gcc-12.4.0`
+
 Each compiler takes two passes:
 
 1. Build all packages from source in a `ue-<compiler>-build` environment, then push them to the
@@ -210,7 +215,7 @@ Use `rsync -a` **without** `--delete`. `bootstrap_cache/` is shared and its file
 checksum and name, so new files are only added and the entries older releases rely on stay in place.
 Expected result:
 
-```
+```text
 ${BOOT}/bootstrap_cache/
 ${BOOT}/metadata/v2.2-f22c166f/sources/metadata.yaml
 ${BOOT}/metadata/v2.2-f22c166f/binaries/{metadata.yaml,clingo.json,gnupg.json,patchelf.json}
@@ -355,7 +360,8 @@ spack env deactivate
 
 ## 6. Pass 2: install the final environment from the binary cache (`ue-<compiler>`)
 
-Log in with a new terminal and repeat for each compiler.
+You may now log in from a new terminal, so that no settings from pass 1 are left in the shell.
+Repeat this section for each compiler.
 
 ### 6.1 Create the environment and register the bootstrap mirror
 
@@ -420,7 +426,6 @@ Check that the GDAL fix from section 3 is still in place. Then:
 cat ${ENV}/log.install.end.1                         # exit status: 0
 spack module lmod refresh --delete-tree -y 2>&1 | tee ${ENV}/log.lmod-refresh.001
 spack stack setup-meta-modules 2>&1 | tee ${ENV}/log.setup-meta-modules.001
-spack find -c -L > ${ENV}/spack.find.c.L_${COMPILER}.txt
 spack env deactivate
 ```
 
@@ -433,9 +438,8 @@ module purge
 module use /contrib/spack-stack-rocky9/spack-stack-2.2.0/envs/ue-oneapi-2025.3.0/modules/Core
 module load stack-intel-oneapi-compilers/2025.3.0
 module load stack-intel-oneapi-mpi/2021.17
-module load jasper libpng netcdf-c netcdf-fortran parallelio esmf fms bacio crtm g2 g2tmpl ip w3emc gftl-shared mapl nemsio sfcio sigio w3nco wrf-io wgrib2 scotch
+module load jasper libpng netcdf-c netcdf-fortran parallelio esmf fms bacio crtm g2 g2tmpl ip w3emc gftl-shared mapl nemsio sfcio sigio w3nco wrf-io wgrib2 scotch kokkos arborx
 module list
-module avail esmf mapl kokkos arborx
 ```
 
 ### 7.2 ue-gcc-12.4.0
@@ -445,26 +449,6 @@ module purge
 module use /contrib/spack-stack-rocky9/spack-stack-2.2.0/envs/ue-gcc-12.4.0/modules/Core
 module load stack-gcc/12.4.0
 module load stack-openmpi/4.1.6
-module load jasper libpng netcdf-c netcdf-fortran parallelio esmf fms bacio crtm g2 g2tmpl ip w3emc gftl-shared mapl nemsio sfcio sigio w3nco wrf-io wgrib2 scotch
+module load jasper libpng netcdf-c netcdf-fortran parallelio esmf fms bacio crtm g2 g2tmpl ip w3emc gftl-shared mapl nemsio sfcio sigio w3nco wrf-io wgrib2 scotch kokkos arborx
 module list
-module avail esmf mapl kokkos arborx
-```
-
-### 7.3 Check GDAL, imagemagick and ncview (either environment)
-
-```bash
-# GDAL: LD_LIBRARY_PATH should only gain gdal's own lib directory
-echo $LD_LIBRARY_PATH | tr ':' '\n' > /tmp/ldp.before
-module load gdal
-echo $LD_LIBRARY_PATH | tr ':' '\n' | grep -vxF -f /tmp/ldp.before
-gdalinfo --version
-ssh -V && git --version          # system tools still work with gdal loaded
-
-# ncview: X11 libraries come from the Spack install tree, not /usr/lib64
-module load imagemagick ncview
-ldd $(which ncview) | grep -i libX
-# imagemagick: "Delegates" lists x for Options A and C, not for Option B
-magick -version
-ldd $(which magick) $(dirname $(which magick))/../lib/libMagickCore*.so | grep -i libX
-#   Option A: /usr/lib64   Option B: no output   Option C: Spack install tree
 ```
