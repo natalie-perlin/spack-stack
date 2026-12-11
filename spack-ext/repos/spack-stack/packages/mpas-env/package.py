@@ -7,19 +7,17 @@ from spack.package import *
 
 
 class MpasEnv(BundlePackage):
-    """Development environment for ufs-weathermodel-bundle"""
+    """Development environment for e"""
 
-    homepage = "https://github.com/ufs-community/ufs-weather-model"
-    git = "https://github.com/ufs-community/ufs-weather-model.git"
+    homepage = "https://github.com/ufs-community/MPAS-Model"
+    git = "https://github.com/ufs-community/MPAS-Model.git"
 
     maintainers("???")
 
-    version("1.0.0")
+    version("???")
 
     variant(
-        "debug",
-        default=False,
-        description="Build a debug version of certain dependencies (ESMF, MAPL)",
+        description="Build a libraries needed by MPAS-Model on Ursa",
     )
 
     depends_on("parallel-netcdf", type="run")
